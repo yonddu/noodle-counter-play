@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="젓가락으로 면발을 집어 지나가는 손님의 그릇에 담는 3D 미니게임">
+  <title>면발 한 올</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="stage" aria-label="면발 한 올 게임" data-text-aria="game">
+    <canvas id="game" aria-label="국수 조리대와 그릇을 든 손님들" data-text-aria="scene"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <header class="panel title"><h1 data-text="title">면발 한 올</h1><p data-text="purpose">손님 그릇에 면 한 가닥만 담아도 성공</p></header>
+    <div id="status" class="pill status" role="status">게임 준비 중</div>
+    <section class="panel score" aria-label="서빙 점수" data-text-aria="score">
+      <div class="score-row"><span data-text="success">성공한 손님</span><strong id="score">0 / 0</strong></div>
+      <p id="stock">큰 그릇 200가닥 · 잃은 면 0가닥</p>
+    </section>
+    <footer class="panel controls" aria-label="조작법" data-text-aria="controls">
+      <div class="keys">
+        <span><b data-text="mouse">마우스</b> <span data-text="move">손 이동</span></span>
+        <span><b data-text="left">좌클릭</b> <span data-text="hold">집기·놓기</span></span>
+        <button id="reset" type="button"><b>R</b> <span data-text="restart">다시 시작</span></button>
+        <button id="language" type="button" data-text="language" aria-haspopup="dialog">언어</button>
+      </div>
+      <div class="meters">
+        <div><span data-text="pressure">쥐는 힘</span><div class="track"><i id="pressure"></i><em></em></div><div class="fingers"><i id="index"></i><i id="thumb"></i></div></div>
+      </div>
+    </footer>
+    <div id="result" class="result" hidden>
+      <section class="panel end-panel"><h2 data-text="finished">서빙을 마쳤어요</h2><p id="summary"></p>
+        <button id="again" type="button" data-text="restart">다시 시작</button></section>
+    </div>
+    <div id="fallback" class="fallback" data-text="webgl" hidden>WebGL 2를 사용할 수 있는 브라우저에서 열어 주세요.</div>
+    <div id="languages" class="language-overlay" hidden>
+      <section class="panel language-panel" role="dialog" aria-modal="true" aria-labelledby="language-title">
+        <h2 id="language-title">언어 <span>Language</span> 言語</h2>
+        <div class="language-options">
+          <button type="button" data-language="ko" lang="ko">한국어</button>
+          <button type="button" data-language="en" lang="en">English</button>
+          <button type="button" data-language="ja" lang="ja">日本語</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
