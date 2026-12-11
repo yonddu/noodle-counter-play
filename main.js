@@ -137,20 +137,27 @@ async function start() {
     });
   }
   get('language').addEventListener('click', () => {
-    world.setButton(0, false);
-    updateCursor();
+    cancelGrip();
     showLanguageMenu(true);
   });
   const origin = new T.Vector3();
   const direction = new T.Vector3();
   const hit = new T.Vector3();
   const pointer = new T.Vector2();
+  const pointerClient = new T.Vector2();
   let hasPointer = false;
+  let activePointer = null;
   camera.getWorldDirection(direction);
   function rememberPointer(event) {
+    pointerClient.set(event.clientX, event.clientY);
+    syncPointer();
+  }
+  function syncPointer() {
     const rect = surface.getBoundingClientRect();
-    pointer.set((event.clientX - rect.left) / rect.width * 2 - 1,
-      1 - (event.clientY - rect.top) / rect.height * 2);
+    if (pointerClient.x < rect.left || pointerClient.x >= rect.right ||
+        pointerClient.y < rect.top || pointerClient.y >= rect.bottom) return;
+    pointer.set((pointerClient.x - rect.left) / rect.width * 2 - 1,
+      1 - (pointerClient.y - rect.top) / rect.height * 2);
     hasPointer = true;
     aim();
   }
@@ -168,25 +175,47 @@ async function start() {
   function updateCursor() {
     document.body.classList.toggle('aiming', world.indexDown && !world.finished);
   }
-  function restart() {
-    world.reset();
+  function releaseGrip(pointerId = activePointer) {
+    if (pointerId === null || pointerId !== activePointer) return;
+    activePointer = null;
+    world.setButton(0, false);
+    if (stage.hasPointerCapture(pointerId)) stage.releasePointerCapture(pointerId);
     updateCursor();
   }
-  stage.addEventListener('mousemove', rememberPointer);
-  window.addEventListener('mousedown', event => {
+  function cancelGrip() {
+    world.hoveredCustomer = null;
+    releaseGrip();
+  }
+  function restart() {
+    cancelGrip();
+    world.reset();
+  }
+  function trackPointer(event) {
+    if (!event.isPrimary || (activePointer !== null && event.pointerId !== activePointer)) return;
+    rememberPointer(event);
+    if (!(event.buttons & 1)) releaseGrip(event.pointerId);
+  }
+  stage.addEventListener('pointerenter', trackPointer);
+  stage.addEventListener('pointermove', trackPointer);
+  stage.addEventListener('pointerdown', event => {
     if (!gameTarget(event)) return;
     event.preventDefault();
-    if (event.button !== 0) return;
+    if (event.button !== 0 || !event.isPrimary || activePointer !== null) return;
+    activePointer = event.pointerId;
+    stage.setPointerCapture(activePointer);
     rememberPointer(event);
     world.setButton(event.button, true);
     updateCursor();
   }, true);
-  window.addEventListener('mouseup', event => {
-    if (event.button !== 0) return;
-    world.setButton(event.button, false);
-    updateCursor();
+  window.addEventListener('pointerup', event => {
+    if (event.pointerId !== activePointer || event.buttons & 1) return;
+    rememberPointer(event);
+    releaseGrip(event.pointerId);
   }, true);
-  window.addEventListener('blur', () => { world.hoveredCustomer = null; world.setButton(0, false); updateCursor(); });
+  stage.addEventListener('pointercancel', event => releaseGrip(event.pointerId));
+  stage.addEventListener('lostpointercapture', event => releaseGrip(event.pointerId));
+  window.addEventListener('blur', cancelGrip);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelGrip(); });
   function preventNativeMenu(event) {
     const inside = event.target instanceof Node && stage.contains(event.target);
     if (!inside && !world.indexDown) return;
@@ -209,6 +238,7 @@ async function start() {
   function resize() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65));
     renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+    if (hasPointer) syncPointer();
   }
   new ResizeObserver(resize).observe(stage);
   resize();
@@ -224,7 +254,7 @@ async function start() {
         world.step();
         accumulator -= STEP;
       }
-      if (world.finished) updateCursor();
+      if (world.finished) releaseGrip();
     } else {
       accumulator = 0;
     }

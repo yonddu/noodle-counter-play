@@ -88,7 +88,8 @@ export function aimFromRay(origin, direction, out) {
 }
 
 function curling(value, down, dt) {
-  return approach(value, down ? 1 : 0, (down ? (value < GRIP ? 10.8 : .36) : 4.95) * dt);
+  if (!down) return Math.max(0, Math.min(value, GRIP) - 10.8 * dt);
+  return approach(value, 1, (value < GRIP ? 10.8 : .36) * dt);
 }
 
 function canGrab(rope) {
@@ -197,9 +198,8 @@ export class NoodleWorld {
     this.time += dt;
     if (this.started) this.#walk(dt);
     this.#moveHand(dt);
-    const closing = this.gripping || !!this.releaseCustomer;
-    this.index = curling(this.index, closing, dt);
-    this.thumb = curling(this.thumb, closing, dt);
+    this.index = curling(this.index, this.gripping, dt);
+    this.thumb = curling(this.thumb, this.gripping, dt);
     this.pressure = this.index * .54 + this.thumb * .46;
     if (this.pressure < .62) this.ready = true;
     if (this.held.length) {
