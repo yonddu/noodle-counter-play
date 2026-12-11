@@ -45,6 +45,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .fingers i { width: 47%; background: #3d574c; transform-origin: left; background: var(--gold); }
 .fingers i + i { background: #9fd3db; }
 .result, .fallback { position: absolute; inset: 0; background: #10241dd9; display: grid; place-items: center; }
+.result { cursor: default; }
 .end-panel { text-align: center; padding: 2.4rem 3.4rem; }
 .end-panel p { margin-top: .7rem; }
 .end-panel button { margin-top: 1.2rem; border: 1px solid var(--mint); border-radius: 999px; background: #254638; padding: .6rem 1.2rem; }

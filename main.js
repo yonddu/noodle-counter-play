@@ -162,10 +162,15 @@ async function start() {
     world.setAim(hit.x - JAW.x * AIM_CENTER, hit.z - JAW.z * AIM_CENTER);
   }
   function gameTarget(event) {
-    return languages.hidden && event.target instanceof Element && stage.contains(event.target) && !event.target.closest('button');
+    if (world.finished || !languages.hidden) return false;
+    return event.target instanceof Element && stage.contains(event.target) && !event.target.closest('button');
   }
   function updateCursor() {
-    document.body.classList.toggle('aiming', world.indexDown);
+    document.body.classList.toggle('aiming', world.indexDown && !world.finished);
+  }
+  function restart() {
+    world.reset();
+    updateCursor();
   }
   stage.addEventListener('mousemove', rememberPointer);
   window.addEventListener('mousedown', event => {
@@ -196,10 +201,10 @@ async function start() {
       if (language && event.key === 'Escape') { showLanguageMenu(false); get('language').focus(); }
       return;
     }
-    if (event.key.toLowerCase() === 'r' && !event.repeat) { world.reset(); updateCursor(); }
+    if (event.key.toLowerCase() === 'r' && !event.repeat) restart();
   });
-  get('reset').addEventListener('click', () => world.reset());
-  get('again').addEventListener('click', () => world.reset());
+  get('reset').addEventListener('click', restart);
+  get('again').addEventListener('click', restart);
 
   function resize() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65));
